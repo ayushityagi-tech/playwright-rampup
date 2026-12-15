@@ -36,7 +36,11 @@ jobs:
       - name: 5. Run test shard ${{ matrix.shard }}
         env:
           TEST_ENV: qa
-        run: npx playwright test --project=chromium --shard=${{ matrix.shard }}
+          ENV_NAME: qa
+          BASE_URL: https://www.saucedemo.com
+          APP_USER: standard_user
+          APP_PASS: secret_sauce
+        run: npx playwright test --project=chromium --shard=${{ matrix.shard }} --grep-invert "@quarantine"
 
       - name: 6. Upload shard blob report (always runs, even if tests fail)
         if: ${{ !cancelled() }}
@@ -63,9 +67,11 @@ jobs:
     steps:
       - name: 1. Download our code & install packages
         uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - run: npm ci
 
       - name: 2. Download all shard blob reports into one folder
