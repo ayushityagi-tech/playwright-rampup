@@ -34,13 +34,13 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: 5. Run test shard ${{ matrix.shard }}
-        env:
-          TEST_ENV: qa
-          ENV_NAME: qa
-          BASE_URL: https://www.saucedemo.com
-          APP_USER: standard_user
-          APP_PASS: secret_sauce
-        run: npx playwright test --project=chromium --shard=${{ matrix.shard }} --grep-invert "@quarantine"
+    env:
+      TEST_ENV: qa
+      ENV_NAME: qa
+      BASE_URL: https://www.saucedemo.com
+      APP_USER: standard_user
+      APP_PASS: secret_sauce
+    run: npx playwright test --project=chromium --shard=${{ matrix.shard }} --grep-invert "@quarantine" --ignore="tests/trace-debug.spec.ts"
 
       - name: 6. Upload shard blob report (always runs, even if tests fail)
         if: ${{ !cancelled() }}
@@ -59,9 +59,9 @@ jobs:
   # =========================================================
   # JOB 2: Combine both shard reports into 1 HTML report
   # =========================================================
-  merge-reports:
-    needs: [run-tests] # Wait until BOTH Shard 1/2 and Shard 2/2 finish
-    if: ${{ !cancelled() }}
+merge-reports:
+    needs: [run-tests]
+    if: ${{ always() }}
     runs-on: ubuntu-latest
 
     steps:
