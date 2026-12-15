@@ -1,0 +1,5 @@
+scenario,username,password,shouldSucceed,expectedText
+Standard user logs in successfully,standard_user,secret_sauce,true,Products
+Locked out user sees lock error,locked_out_user,secret_sauce,false,"Sorry, this user has been locked out."
+Invalid password shows mismatch error,standard_user,wrong_password,false,Username and password do not match
+Empty username shows required field error,,secret_sauce,false,Username is required

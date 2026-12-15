@@ -1,0 +1,30 @@
+[
+  {
+    "scenario": "Standard user logs in successfully",
+    "username": "standard_user",
+    "password": "secret_sauce",
+    "shouldSucceed": true,
+    "expectedText": "Products"
+  },
+  {
+    "scenario": "Locked out user sees lock error",
+    "username": "locked_out_user",
+    "password": "secret_sauce",
+    "shouldSucceed": false,
+    "expectedText": "Sorry, this user has been locked out."
+  },
+  {
+    "scenario": "Invalid password shows mismatch error",
+    "username": "standard_user",
+    "password": "wrong_password",
+    "shouldSucceed": false,
+    "expectedText": "Username and password do not match"
+  },
+  {
+    "scenario": "Empty username shows required field error",
+    "username": "",
+    "password": "secret_sauce",
+    "shouldSucceed": false,
+    "expectedText": "Username is required"
+  }
+]

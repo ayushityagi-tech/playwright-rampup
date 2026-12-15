@@ -1,0 +1,85 @@
+name: Playwright CI Pipeline
+
+# 1. WHEN IT RUNS: Automatically on every push or Pull Request
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # =========================================================
+  # JOB 1: Run tests in parallel across 2 machines (Sharding)
+  # =========================================================
+  run-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # If Shard 1 fails, still let Shard 2 finish
+      matrix:
+        shard: [1/2, 2/2] # Creates 2 parallel machines: 1/2 and 2/2
+
+    steps:
+      - name: 1. Download our code
+        uses: actions/checkout@v4
+
+      - name: 2. Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 3. Install project packages
+        run: npm ci
+
+      - name: 4. Install Playwright Chromium browser
+        run: npx playwright install --with-deps chromium
+
+      - name: 5. Run test shard ${{ matrix.shard }}
+        env:
+          TEST_ENV: qa
+        run: npx playwright test --project=chromium --shard=${{ matrix.shard }}
+
+      - name: 6. Upload shard blob report (always runs, even if tests fail)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-report-${{ strategy.job-index }}
+          path: blob-report
+
+      - name: 7. Upload failure traces & screenshots (only if a test fails)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-traces-${{ strategy.job-index }}
+          path: test-results/
+
+  # =========================================================
+  # JOB 2: Combine both shard reports into 1 HTML report
+  # =========================================================
+  merge-reports:
+    needs: [run-tests] # Wait until BOTH Shard 1/2 and Shard 2/2 finish
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Download our code & install packages
+        uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+
+      - name: 2. Download all shard blob reports into one folder
+        uses: actions/download-artifact@v4
+        with:
+          path: all-blob-reports
+          pattern: blob-report-*
+          merge-multiple: true
+
+      - name: 3. Merge into one single HTML report
+        run: npx playwright merge-reports --reporter html ./all-blob-reports
+
+      - name: 4. Upload final HTML report for the team
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-playwright-html-report
+          path: playwright-report/

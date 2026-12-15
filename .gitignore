@@ -1,0 +1,11 @@
+@"
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+merged-blobs/
+allure-results/
+playwright/.auth/
+.env*
+!.env.example
+"@ | Set-Content -Path .gitignore
