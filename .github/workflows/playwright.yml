@@ -1,6 +1,5 @@
 name: Playwright CI Pipeline
 
-# 1. WHEN IT RUNS: Automatically on every push or Pull Request
 on:
   push:
     branches: [main]
@@ -8,15 +7,12 @@ on:
     branches: [main]
 
 jobs:
-  # =========================================================
-  # JOB 1: Run tests in parallel across 2 machines (Sharding)
-  # =========================================================
   run-tests:
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false # If Shard 1 fails, still let Shard 2 finish
+      fail-fast: false
       matrix:
-        shard: [1/2, 2/2] # Creates 2 parallel machines: 1/2 and 2/2
+        shard: [1/2, 2/2]
 
     steps:
       - name: 1. Download our code
@@ -34,13 +30,13 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: 5. Run test shard ${{ matrix.shard }}
-    env:
-      TEST_ENV: qa
-      ENV_NAME: qa
-      BASE_URL: https://www.saucedemo.com
-      APP_USER: standard_user
-      APP_PASS: secret_sauce
-    run: npx playwright test --project=chromium --shard=${{ matrix.shard }} --grep-invert "@quarantine" --ignore="tests/trace-debug.spec.ts"
+        env:
+          TEST_ENV: qa
+          ENV_NAME: qa
+          BASE_URL: https://www.saucedemo.com
+          APP_USER: standard_user
+          APP_PASS: secret_sauce
+        run: npx playwright test --project=chromium --shard=${{ matrix.shard }} --grep-invert "@quarantine" --ignore=tests/trace-debug.spec.ts
 
       - name: 6. Upload shard blob report (always runs, even if tests fail)
         if: ${{ !cancelled() }}
@@ -56,10 +52,7 @@ jobs:
           name: failure-traces-${{ strategy.job-index }}
           path: test-results/
 
-  # =========================================================
-  # JOB 2: Combine both shard reports into 1 HTML report
-  # =========================================================
-merge-reports:
+  merge-reports:
     needs: [run-tests]
     if: ${{ always() }}
     runs-on: ubuntu-latest
