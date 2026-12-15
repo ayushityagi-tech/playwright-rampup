@@ -36,7 +36,7 @@ jobs:
           BASE_URL: https://www.saucedemo.com
           APP_USER: standard_user
           APP_PASS: secret_sauce
-        run: npx playwright test --project=chromium --shard=${{ matrix.shard }} --grep-invert "@quarantine" --test-ignore=tests/trace-debug.spec.ts
+        run: npx playwright test --project=chromium --shard=${{ matrix.shard }} --grep-invert "@quarantine|debug broken checkout"
 
       - name: 6. Upload shard blob report (always runs, even if tests fail)
         if: ${{ !cancelled() }}
@@ -82,3 +82,4 @@ jobs:
         with:
           name: final-playwright-html-report
           path: playwright-report/
+ 
